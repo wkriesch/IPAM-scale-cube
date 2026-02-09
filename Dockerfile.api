@@ -1,0 +1,24 @@
+# Stage de Build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /app
+
+# Copiar arquivos de projeto e restaurar dependências
+COPY src/IPAM.sln ./
+COPY src/IPAM.Core/*.csproj ./IPAM.Core/
+COPY src/IPAM.Application/*.csproj ./IPAM.Application/
+COPY src/IPAM.Infrastructure/*.csproj ./IPAM.Infrastructure/
+COPY src/IPAM.WebAPI/*.csproj ./IPAM.WebAPI/
+
+RUN dotnet restore ./IPAM.WebAPI/IPAM.WebAPI.csproj
+
+# Copiar o restante do código e buildar
+COPY src/ ./
+RUN dotnet publish ./IPAM.WebAPI/IPAM.WebAPI.csproj -c Release -o out
+
+# Stage de Runtime
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+WORKDIR /app
+COPY --from=build /app/out .
+
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "IPAM.WebAPI.dll"]

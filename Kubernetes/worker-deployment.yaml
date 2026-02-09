@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ipam-scanner-worker
+  labels:
+    app: ipam-scanner
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ipam-scanner
+  template:
+    metadata:
+      labels:
+        app: ipam-scanner
+    spec:
+      containers:
+      - name: scanner
+        image: myregistry/ipam-scanner:v1
+        securityContext:
+          capabilities:
+            add: ["NET_RAW", "NET_ADMIN"]
+        env:
+        - name: ConnectionStrings__DefaultConnection
+          valueFrom:
+            secretKeyRef:
+              name: ipam-secrets
+              key: db-connection
+        - name: RabbitMQ__Host
+          valueFrom:
+            configMapKeyRef:
+              name: ipam-config
+              key: RABBITMQ_HOST
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "500m"

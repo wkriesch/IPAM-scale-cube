@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ipam-frontend
+  labels:
+    app: ipam-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ipam-frontend
+  template:
+    metadata:
+      labels:
+        app: ipam-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: myregistry/ipam-frontend:v1
+        ports:
+        - containerPort: 80
+        env:
+        - name: API_URL
+          valueFrom:
+            configMapKeyRef:
+              name: ipam-config
+              key: API_URL
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ipam-frontend-service
+spec:
+  selector:
+    app: ipam-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80

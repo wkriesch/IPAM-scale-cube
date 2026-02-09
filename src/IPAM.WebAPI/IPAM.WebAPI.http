@@ -1,0 +1,6 @@
+@IPAM.WebAPI_HostAddress = http://localhost:5273
+
+GET {{IPAM.WebAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

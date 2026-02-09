@@ -1,0 +1,25 @@
+<mat-nav-list class="pt-4">
+  <div class="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+    Monitoramento
+  </div>
+  <a mat-list-item routerLink="/dashboard" routerLinkActive="bg-blue-50 text-blue-600">
+    <mat-icon matListItemIcon>dashboard</mat-icon>
+    <span matListItemTitle>Dashboard</span>
+  </a>
+
+  <div class="px-4 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+    Gerenciamento
+  </div>
+  <a mat-list-item routerLink="/sections" routerLinkActive="bg-blue-50 text-blue-600">
+    <mat-icon matListItemIcon>folder</mat-icon>
+    <span matListItemTitle>Seções</span>
+  </a>
+  <a mat-list-item routerLink="/subnets" routerLinkActive="bg-blue-50 text-blue-600">
+    <mat-icon matListItemIcon>lan</mat-icon>
+    <span matListItemTitle>Subredes</span>
+  </a>
+  <a mat-list-item routerLink="/vlans" routerLinkActive="bg-blue-50 text-blue-600">
+    <mat-icon matListItemIcon>settings_ethernet</mat-icon>
+    <span matListItemTitle>VLANs</span>
+  </a>
+</mat-nav-list>

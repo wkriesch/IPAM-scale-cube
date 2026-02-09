@@ -1,0 +1,13 @@
+<div class="flex flex-col h-screen">
+  <app-toolbar (toggleSidenav)="sidenav.toggle()"></app-toolbar>
+  
+  <mat-sidenav-container class="flex-grow">
+    <mat-sidenav #sidenav mode="side" opened class="w-64 border-r border-gray-200">
+      <app-sidenav></app-sidenav>
+    </mat-sidenav>
+    
+    <mat-sidenav-content class="bg-gray-50 p-6">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

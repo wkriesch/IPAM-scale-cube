@@ -416,3 +416,8 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Docker and Kubernetes related files
+/out/
+src/frontend/ipam-ui/node_modules
+src/frontend/ipam-ui/dist

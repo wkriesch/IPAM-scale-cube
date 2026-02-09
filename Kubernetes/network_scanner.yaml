@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ipam-scanner-worker
+  labels:
+    app: ipam-scanner
+spec:
+  replicas: 2 # Eixo Y: Escala independente da API
+  selector:
+    matchLabels:
+      app: ipam-scanner
+  template:
+    metadata:
+      labels:
+        app: ipam-scanner
+    spec:
+      containers:
+      - name: scanner
+        image: myregistry/ipam-scanner:v1
+        securityContext:
+          capabilities:
+            add: ["NET_RAW", "NET_ADMIN"] # Necessário para ICMP/Ping em .NET
+        env:
+        - name: RabbitMQ__Host
+          value: "rabbitmq-service"
+        resources:
+          requests:
+            memory: "256Mi" # Scanners podem consumir mais RAM mantendo estados de threads
+            cpu: "500m"

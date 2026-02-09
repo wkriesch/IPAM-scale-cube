@@ -1,0 +1,36 @@
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: Gateway
+metadata:
+  name: ipam-gateway
+spec:
+  gatewayClassName: envoyproxy
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    hostname: "ipam.local"
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: ipam-frontend-route
+spec:
+  parentRefs:
+    - name: ipam-gateway
+  hostnames:
+    - "ipam.local"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/"
+      backendRefs:
+        - name: ipam-frontend-service
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/api"
+      backendRefs:
+        - name: ipam-api-service
+          port: 8080

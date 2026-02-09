@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ipam-api
+  labels:
+    app: ipam-api
+spec:
+  replicas: 3 # Eixo X: Múltiplas instâncias atrás do LB
+  selector:
+    matchLabels:
+      app: ipam-api
+  template:
+    metadata:
+      labels:
+        app: ipam-api
+    spec:
+      containers:
+      - name: api
+        image: myregistry/ipam-api:v1
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ConnectionStrings__DefaultConnection
+          valueFrom:
+            secretKeyRef:
+              name: ipam-secrets
+              key: db-connection
+        - name: RabbitMQ__Host
+          value: "rabbitmq-service"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080

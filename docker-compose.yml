@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ipam-db
+    environment:
+      POSTGRES_DB: ipam_db
+      POSTGRES_USER: ipam_user
+      POSTGRES_PASSWORD: ipam_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ipam-mq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: ipam-api
+    depends_on:
+      - postgres
+      - rabbitmq
+    environment:
+      - ConnectionStrings__IpamDatabase=Host=postgres;Database=ipam_db;Username=ipam_user;Password=ipam_password
+      - MessageBroker__Host=rabbitmq
+      - MessageBroker__Username=guest
+      - MessageBroker__Password=guest
+    ports:
+      - "8080:8080"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: ipam-worker
+    depends_on:
+      - rabbitmq
+      - postgres
+    environment:
+      - ConnectionStrings__IpamDatabase=Host=postgres;Database=ipam_db;Username=ipam_user;Password=ipam_password
+      - MessageBroker__Host=rabbitmq
+      - MessageBroker__Username=guest
+      - MessageBroker__Password=guest
+    cap_add:
+      - NET_RAW
+
+  frontend:
+    image: node:20-alpine
+    container_name: ipam-ui
+    working_dir: /app
+    volumes:
+      - ./src/frontend/ipam-ui:/app
+    ports:
+      - "4200:4200"
+    command: "sh -c 'npm install && npm start -- --host 0.0.0.0'"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

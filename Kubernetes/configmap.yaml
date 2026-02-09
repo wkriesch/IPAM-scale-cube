@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ipam-config
+data:
+  API_URL: "http://ipam-api-service:8080"
+  RABBITMQ_HOST: "rabbitmq-service"

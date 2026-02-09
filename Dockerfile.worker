@@ -1,0 +1,24 @@
+# Stage de Build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /app
+
+# Copiar arquivos de projeto e restaurar dependências
+COPY src/IPAM.sln ./
+COPY src/IPAM.Core/*.csproj ./IPAM.Core/
+COPY src/IPAM.Scanner.Worker/*.csproj ./IPAM.Scanner.Worker/
+
+RUN dotnet restore ./IPAM.Scanner.Worker/IPAM.Scanner.Worker.csproj
+
+# Copiar o restante do código e buildar
+COPY src/ ./
+RUN dotnet publish ./IPAM.Scanner.Worker/IPAM.Scanner.Worker.csproj -c Release -o out
+
+# Stage de Runtime
+FROM mcr.microsoft.com/dotnet/runtime:9.0
+WORKDIR /app
+COPY --from=build /app/out .
+
+# Necessário para ICMP Raw Sockets em alguns ambientes Linux
+# RUN apt-get update && apt-get install -y iputils-ping snmp
+
+ENTRYPOINT ["dotnet", "IPAM.Scanner.Worker.dll"]
